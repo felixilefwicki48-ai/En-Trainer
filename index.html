@@ -54,107 +54,170 @@ button:disabled{opacity:.5;cursor:default}
 
 <script>
 /* ============================================================
-   AUFGABENPOOL
-   Neue Inhalte einfach ergänzen:
-   [ "Satz mit ___ als Lücke", "Antwort|Alternative", "Unterthema" ]
-   - Mehrere richtige Antworten mit | trennen
-   - Das "Unterthema" wird für die Schwächen-Statistik genutzt
-   Neue Themen: weiteren Eintrag in TOPICS anlegen.
+   AUFGABENPOOL (mit Zufallsgenerator)
+   Format: [ "Satz mit ___ als Lücke", "Antwort|Alternative", "Unterthema" ]
+   Platzhalter werden bei jeder Aufgabe zufällig ersetzt:
+   {n1} Name (Junge/Mädchen), {n2} Name des anderen Geschlechts, {n3} weiterer Name wie n1
+   {He}/{he}/{His}/{his} = Pronomen zu n1 (He/She, his/her), {He2}/{he2}/{His2}/{his2} = zu n2
+   {obj} Gegenstand, {pet} Tier, {col} Farbe, {place} Ort, {city} Stadt, {sport}, {age}
+   Wortpaare (Satz/Antwort): {S0}/{S1} Singular/Plural, {A0}/{A1} Nomen/Artikel,
+   {N0}/{N1} Nationalität/Artikel, {V0}/{V1} Verb Grundform/-s-Form
+   Weitere Wörter: in POOL bzw. PAIRS unten ergänzen.
    ============================================================ */
+const NAMES = {m:["Tom","Ben","Max","Jack","Sam","Paul","Leo","Tim","Luke","Finn","Felix","Bjarne","Loki"],
+               f:["Anna","Lisa","Kim","Emma","Sophie","Lea","Mia","Zoe","Ella","Nina","Freda","Anja","Annie","Alva","Skadi"]};
+// Lehrkräfte: [Name, Geschlecht] – Platzhalter {t}, {Ht}/{ht}/{Hist}
+const TEACHERS = [["Mrs Tahn","f"],["Mrs. Kuhn","f"],["Mr. Schäfer","m"],["Mr. Wickner","m"]];
+const POOL = {obj:["bag","book","pencil","ruler","ball","bike","cap","phone","pen","desk"],
+  pet:["dog","cat","hamster","rabbit","horse","bird"],
+  col:["blue","red","green","yellow","black","white","pink","brown"],
+  place:["classroom","garden","kitchen","park","library"],
+  city:["Berlin","London","Rostock","Hamburg","Paris","Munich"],
+  sport:["football","tennis","basketball","hockey","volleyball"],
+  age:["ten","eleven","twelve"]};
+const PAIRS = {
+  S:[["box","boxes"],["watch","watches"],["child","children"],["man","men"],["baby","babies"],["bus","buses"],["woman","women"],["city","cities"],["foot","feet"],["tooth","teeth"],["sandwich","sandwiches"],["dish","dishes"],["mouse","mice"],["party","parties"]],
+  A:[["apple","an"],["egg","an"],["orange","an"],["umbrella","an"],["elephant","an"],["ice cream","an"],["dog","a"],["book","a"],["house","a"],["banana","a"],["bike","a"],["pizza","a"],["cat","a"]],
+  N:[["English","an"],["German","a"],["Italian","an"],["Spanish","a"],["American","an"],["French","a"]],
+  V:[["learn","learns"],["study","studies"],["speak","speaks"],["read","reads"],["teach","teaches"]]};
 const TOPICS = [
  {id:"pronouns", name:"Personal pronouns", info:"I, you, he, she, it, we, they", items:[
-  ["Anna is my friend. ___ is eleven.","She","he / she / it"],
-  ["Tom and I are in class 5. ___ like English.","We","we / they"],
-  ["Mum, ___ are very nice! (eine Person)","you","you (Singular)"],
+  ["{n1} is my friend. ___ is {age}.","{He}","he / she / it"],
+  ["{n1} and I are in class 5. ___ like English.","We","we / they"],
+  ["{n1}, ___ are very nice! (eine Person)","you","you (Singular)"],
   ["Kids, ___ are late! (mehrere Personen)","you","you (Plural)"],
-  ["Where is the dog? ___ is in the garden.","It","he / she / it"],
-  ["My brother and my sister are twins. ___ are ten.","They","we / they"],
-  ["Peter, can ___ help me? (eine Person)","you","you (Singular)"],
-  ["Mr and Mrs Smith, are ___ from London? (mehrere Personen)","you","you (Plural)"],
-  ["Is that Jack? Yes, ___ is my cousin.","he","he / she / it"],
-  ["Sam and I play football. ___ are a team.","We","we / they"]
+  ["Where is the {pet}? ___ is in the {place}.","It","he / she / it"],
+  ["{n1} and {n3} are twins. ___ are {age}.","They","we / they"],
+  ["{n1}, can ___ help me with my {obj}? (eine Person)","you","you (Singular)"],
+  ["{n1} and {n3}, are ___ from {city}? (zwei Personen)","you","you (Plural)"],
+  ["Is that {n2}? Yes, ___ is my cousin.","{he2}","he / she / it"],
+  ["{n1} and I play {sport}. ___ are a team.","We","we / they"],
+  ["Look at the {obj}! ___ is {col}.","It","he / she / it"],
+  ["{t} is my teacher. ___ is nice.","{Ht}","he / she / it"],
+  ["Is that {t}? Yes, ___ is our English teacher.","{ht}","he / she / it"],
+  ["{n1} and {n2} are in the {place}. ___ play {sport}.","They","we / they"]
  ]},
  {id:"be", name:"to be (am / is / are)", info:"Formen, Verneinung, Fragen", items:[
-  ["I ___ eleven years old.","am|'m","am"],
-  ["She ___ from Germany.","is|'s","is"],
-  ["We ___ in the classroom.","are|'re","are"],
-  ["The books ___ on the desk.","are","are"],
-  ["Anna and Ben ___ not at school today. (Kurzform)","aren't|are not","Verneinung"],
-  ["___ your name Lisa?","Is","Frage"],
-  ["___ they your friends?","Are","Frage"],
-  ["I ___ not a teacher.","am|'m","am"]
+  ["I ___ {age} years old.","am|'m","am"],
+  ["{n1} ___ from {city}.","is|'s","is"],
+  ["We ___ in the {place}.","are|'re","are"],
+  ["The {obj}s ___ on the table.","are","are"],
+  ["{n1} and {n3} ___ not at school today. (Kurzform)","aren't|are not","Verneinung"],
+  ["My {pet} ___ not hungry. (Kurzform)","isn't|is not","Verneinung"],
+  ["___ your name {n1}?","Is","Frage"],
+  ["___ {n1} and {n3} your friends?","Are","Frage"],
+  ["I ___ not a teacher.","am|'m","am"],
+  ["{n1} and I ___ in the {place}.","are|'re","are"],
+  ["The {obj} ___ {col}.","is|'s","is"],
+  ["___ you {n1}'s friend?","Are","Frage"]
  ]},
  {id:"possessive", name:"Possessive determiners & 's", info:"my, your, his, her, its, our, their, Tom's", items:[
-  ["This is Tom. ___ bag is blue.","His","his / her"],
-  ["This is Anna. ___ cat is white.","Her","his / her"],
-  ["We have a dog. ___ dog is Rex.","Our","our / their"],
-  ["Max and Lea have a ball. ___ ball is red.","Their","our / their"],
-  ["Hi, I'm Sam. ___ sister is Kim.","My","my / your"],
-  ["Is this ___ pencil, Anna? (dein)","your","my / your"],
-  ["The dog likes ___ ball.","its","its"],
-  ["The bike of Ben = ___ bike.","Ben's","'s-Genitiv"]
+  ["This is {n1}. ___ {obj} is {col}.","{His}","his / her"],
+  ["{n2} has a {pet}. ___ {pet} is {col}.","{His2}","his / her"],
+  ["We have a {pet}. ___ {pet} is {n3}.","Our","our / their"],
+  ["{n1} and {n3} have a {obj}. ___ {obj} is {col}.","Their","our / their"],
+  ["Hi, I'm {n1}. ___ {pet} is {n3}.","My","my / your"],
+  ["Is this ___ {obj}, {n1}? (dein)","your","my / your"],
+  ["The {pet} likes ___ {obj}.","its","its"],
+  ["The {obj} of {n1} = ___ {obj}.","{n1}'s","'s-Genitiv"],
+  ["{n1} has a {obj}. It is ___ {obj}.","{his}","his / her"],
+  ["I have a {obj}. ___ {obj} is {col}.","My","my / your"],
+  ["{n1} and I have a {pet}. ___ {pet} is {col}.","Our","our / their"],
+  ["The {pet} of {n2} = ___ {pet}.","{n2}'s","'s-Genitiv"],
+  ["The {obj} of {t} = ___ {obj}.","{t}'s","'s-Genitiv"],
+  ["{t} has a {pet}. ___ {pet} is {col}.","{Hist}","his / her"],
+  ["You and {n3} have a {obj}. Is it ___ {obj}? (euer)","your","my / your"]
  ]},
  {id:"plural", name:"a / an & plural nouns", info:"Artikel und Mehrzahl", items:[
-  ["I have ___ apple.","an","a / an"],
-  ["She has ___ dog.","a","a / an"],
-  ["She is ___ English teacher.","an","a / an"],
-  ["There are two ___ in the room. (box)","boxes","Plural"],
-  ["I see three ___. (child)","children","Plural"],
-  ["Two ___ are in the garden. (man)","men","Plural"],
-  ["He has five ___. (watch)","watches","Plural"],
-  ["Look at the two ___! (baby)","babies","Plural"]
+  ["I have ___ {A0}.","{A1}","a / an"],
+  ["{n1} has ___ {A0}.","{A1}","a / an"],
+  ["{n1} is ___ {N0} teacher.","{N1}","a / an"],
+  ["Look! There is ___ {A0}.","{A1}","a / an"],
+  ["There are two ___ in the {place}. ({S0})","{S1}","Plural"],
+  ["I see three ___. ({S0})","{S1}","Plural"],
+  ["Look at the two ___! ({S0})","{S1}","Plural"],
+  ["{n1} has five ___. ({S0})","{S1}","Plural"],
+  ["We have four ___ in our {place}. ({S0})","{S1}","Plural"],
+  ["{n1} and {n3} see two ___. ({S0})","{S1}","Plural"]
  ]},
  {id:"there", name:"there is / there are", info:"Aussage, Verneinung, Frage", items:[
-  ["___ a book on the table.","There is|There's","there is"],
-  ["___ two cats in the garden.","There are","there are"],
-  ["___ a pen in my bag.","There is|There's","there is"],
-  ["___ five students in the room.","There are","there are"],
-  ["Is there a ball? – No, ___. (Kurzantwort)","there isn't|there is not","Verneinung"],
-  ["___ any books on the shelf?","Are there","Frage"],
-  ["___ any chairs in the room. (negativ, Kurzform)","There aren't|There are not","Verneinung"],
-  ["___ a computer in the classroom?","Is there","Frage"]
+  ["___ a {obj} on the table.","There is|There's","there is"],
+  ["___ two {pet}s in the garden.","There are","there are"],
+  ["___ a {obj} in the {place}.","There is|There's","there is"],
+  ["___ five students in the {place}.","There are","there are"],
+  ["Is there a {obj}? – No, ___. (Kurzantwort)","there isn't|there is not","Verneinung"],
+  ["___ any {obj}s on the shelf?","Are there","Frage"],
+  ["___ any chairs in the {place}. (negativ, Kurzform)","There aren't|There are not","Verneinung"],
+  ["___ a computer in the {place}?","Is there","Frage"],
+  ["___ three {obj}s in the box.","There are","there are"],
+  ["___ a {pet} in the garden. It is {col}.","There is|There's","there is"],
+  ["Are there any {pet}s here? – Yes, ___.","there are","Frage"]
  ]},
  {id:"havegot", name:"have got / has got", info:"Besitz ausdrücken", items:[
-  ["I ___ a brother.","have got|'ve got","have got"],
-  ["She ___ two sisters.","has got|'s got","has got"],
-  ["They ___ a big house.","have got|'ve got","have got"],
-  ["Tom ___ a new bike.","has got|'s got","has got"],
-  ["___ you got a pet?","Have","Frage"],
-  ["___ Anna got a phone?","Has","Frage"],
-  ["We ___ got a car. (negativ, Kurzform)","haven't|have not","Verneinung"],
-  ["He ___ got a dog. (negativ, Kurzform)","hasn't|has not","Verneinung"]
+  ["I ___ a {pet}.","have got|'ve got","have got"],
+  ["{n1} ___ a {obj}.","has got|'s got","has got"],
+  ["{n1} and {n3} ___ a {col} {obj}.","have got|'ve got","have got"],
+  ["The {pet} ___ a {col} ball.","has got|'s got","has got"],
+  ["You and {n1} ___ a {obj}.","have got|'ve got","have got"],
+  ["___ you got a {pet}?","Have","Frage"],
+  ["___ {n1} got a {obj}?","Has","Frage"],
+  ["___ {n1} and {n3} got a {pet}?","Have","Frage"],
+  ["We ___ got a {obj}. (negativ, Kurzform)","haven't|have not","Verneinung"],
+  ["{n1} ___ got a {pet}. (negativ, Kurzform)","hasn't|has not","Verneinung"]
  ]},
  {id:"present", name:"Simple present", info:"Aussagesätze & Verneinung (-s-Regel)", items:[
-  ["Tom ___ football on Mondays. (play)","plays","he / she / it (-s)"],
-  ["I ___ pizza. (like)","like","I / you / we / they"],
-  ["She ___ TV every day. (watch)","watches","he / she / it (-s)"],
-  ["We ___ to school by bus. (go)","go","I / you / we / they"],
-  ["My sister ___ English. (study)","studies","he / she / it (-s)"],
-  ["He ___ fish. (not like)","doesn't like|does not like","Verneinung"],
-  ["They ___ tennis. (not play)","don't play|do not play","Verneinung"],
-  ["My dad ___ a car. (have)","has","he / she / it (-s)"]
+  ["{n1} ___ {sport} on Mondays. (play)","plays","he / she / it (-s)"],
+  ["I ___ {sport}. (like)","like","I / you / we / they"],
+  ["{n1} ___ TV every day. (watch)","watches","he / she / it (-s)"],
+  ["We ___ to the {place} by bus. (go)","go","I / you / we / they"],
+  ["{n1} ___ English every day. ({V0})","{V1}","he / she / it (-s)"],
+  ["I ___ English every day. ({V0})","{V0}","I / you / we / they"],
+  ["{n1} ___ {sport}. (not like)","doesn't like|does not like","Verneinung"],
+  ["They ___ {sport}. (not play)","don't play|do not play","Verneinung"],
+  ["{n1}'s dad ___ a {obj}. (have)","has","he / she / it (-s)"],
+  ["{n1} ___ {sport} with {n2}. (play)","plays","he / she / it (-s)"],
+  ["You ___ {sport} on Fridays. (play)","play","I / you / we / they"]
  ]},
  {id:"questions", name:"Questions & short answers", info:"do / does, Fragewörter, Kurzantworten", items:[
-  ["___ you like music? – Yes, I do.","Do","do / does"],
-  ["___ Tom play the guitar?","Does","do / does"],
+  ["___ you like {sport}? – Yes, I do.","Do","do / does"],
+  ["___ {n1} play the guitar?","Does","do / does"],
   ["___ is your name?","What","Fragewörter"],
-  ["___ do you live? – In Berlin.","Where","Fragewörter"],
-  ["___ old is your brother? – He's twelve.","How","Fragewörter"],
-  ["Does she like pizza? – No, she ___.","doesn't|does not","Kurzantwort"],
+  ["___ do you live? – In {city}.","Where","Fragewörter"],
+  ["___ old is {n1}? – {He}'s twelve.","How","Fragewörter"],
+  ["Does {n1} like pizza? – No, {he} ___.","doesn't|does not","Kurzantwort"],
   ["Do they live here? – Yes, they ___.","do","Kurzantwort"],
-  ["___ is your birthday? – In May.","When","Fragewörter"]
+  ["___ is your birthday? – In May.","When","Fragewörter"],
+  ["___ is that? – It's {n1}.","Who","Fragewörter"],
+  ["___ do you like {sport}? – Because it's fun.","Why","Fragewörter"],
+  ["___ {n1} and {n3} live in {city}?","Do","do / does"],
+  ["___ {t} like {sport}?","Does","do / does"]
  ]},
  {id:"imperative", name:"Imperative & can", info:"Befehle, Let's, können", items:[
   ["___ the door, please. (close)","Close","Imperativ"],
   ["___ talk in class! (verboten)","Don't","Imperativ"],
   ["I ___ swim. (ich kann)","can","can"],
-  ["She ___ ride a bike. (kann nicht, Kurzform)","can't|cannot","can"],
-  ["___ you help me? (Kannst du …)","Can","can"],
-  ["Let's ___ football. (play)","play","Imperativ"],
+  ["{n1} ___ ride a bike. (kann nicht, Kurzform)","can't|cannot","can"],
+  ["___ you help me, {n1}? (Kannst du …)","Can","can"],
+  ["Let's ___ {sport}. (play)","play","Imperativ"],
   ["___ run in the hall! (verboten)","Don't","Imperativ"],
-  ["Tom can ___ the piano. (play)","play","can"]
+  ["{n1} can ___ the piano. (play)","play","can"],
+  ["___ your {obj}, please. (take)","Take","Imperativ"],
+  ["Can {n1} ___ {sport}? (play)","play","can"]
  ]}
 ];
+function pickOf(a){ return a[Math.floor(Math.random()*a.length)]; }
+function gen(it){ // ersetzt Platzhalter zufällig
+  const g = Math.random()<.5 ? "m":"f", o = g==="m" ? "f":"m", m = g==="m";
+  const n1 = pickOf(NAMES[g]), n2 = pickOf(NAMES[o]); let n3; do{ n3 = pickOf(NAMES[g]); }while(n3===n1);
+  const M = {n1,n2,n3, He:m?"He":"She", he:m?"he":"she", His:m?"His":"Her", his:m?"his":"her",
+             He2:m?"She":"He", he2:m?"she":"he", His2:m?"Her":"His", his2:m?"her":"his"};
+  for(const k in POOL) M[k] = pickOf(POOL[k]);
+  for(const k in PAIRS){ const p = pickOf(PAIRS[k]); M[k+"0"] = p[0]; M[k+"1"] = p[1]; }
+  const t = pickOf(TEACHERS), tm = t[1]==="m";
+  Object.assign(M, {t:t[0], Ht:tm?"He":"She", ht:tm?"he":"she", Hist:tm?"His":"Her"});
+  const f = s => s.replace(/\{(\w+)\}/g, (x,k)=> k in M ? M[k] : x);
+  return [f(it[0]), f(it[1]), it[2]];
+}
 
 /* ================= Hilfsfunktionen & Speicher ================= */
 const KEY = "englishTrainerStats_v1";
@@ -177,7 +240,8 @@ function pick(topic, st){ // gewichtete Auswahl: Schwächen werden häufiger gez
     const sum = pool.reduce((a,b)=>a+b.w,0);
     let r = Math.random()*sum, i = 0;
     for(; i < pool.length-1; i++){ r -= pool[i].w; if(r <= 0) break; }
-    out.push({topic: topic.id, topicName: topic.name, s: pool[i].it[0], a: pool[i].it[1], tag: pool[i].it[2]});
+    const q = gen(pool[i].it);
+    out.push({topic: topic.id, topicName: topic.name, s: q[0], a: q[1], tag: q[2]});
     pool.splice(i,1);
   }
   return out;
