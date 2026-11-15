@@ -25,7 +25,7 @@ button:disabled{opacity:.5;cursor:default}
 .topic small{color:var(--muted);display:block}
 .row{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
 .sentence{font-size:1.25rem;line-height:2.2}
-.sentence input{font:inherit;width:9em;max-width:60vw;border:0;border-bottom:2px solid var(--accent);background:transparent;color:var(--text);text-align:center;padding:2px 4px;outline:none}
+.sentence input{font:inherit;width:9em;max-width:100%;border:0;border-bottom:2px solid var(--accent);background:transparent;color:var(--text);text-align:center;padding:2px 4px;outline:none}
 .sentence input:disabled{opacity:1}
 .hint{color:var(--muted);font-size:.9rem}
 .fb{margin-top:12px;padding:10px 12px;border-radius:10px}
@@ -95,7 +95,17 @@ const TOPICS = [
   ["Look at the {obj}! ___ is {col}.","It","he / she / it"],
   ["{t} is my teacher. ___ is nice.","{Ht}","he / she / it"],
   ["Is that {t}? Yes, ___ is our English teacher.","{ht}","he / she / it"],
-  ["{n1} and {n2} are in the {place}. ___ play {sport}.","They","we / they"]
+  ["{n1} and {n2} are in the {place}. ___ play {sport}.","They","we / they"],
+  ["My name is Jennifer. ___ live in London.","I","I",true],
+  ["Michael and Alan are in my class. ___'re very nice.","They","we / they",true],
+  ["“Where is my pen?” – “Here ___ is!”","it","he / she / it",true],
+  ["Mrs Jackson isn't the history teacher. ___'s the French teacher.","She","he / she / it",true],
+  ["“What colour is your school uniform?” – “___'s blue and grey.”","It","he / she / it",true],
+  ["John is my best friend. ___'s eleven years old.","He","he / she / it",true],
+  ["Mary and Sue are nice girls. ___'re in Class 7B.","They","we / they",true],
+  ["My schoolbag is red. ___'s really cool.","It","he / she / it",true],
+  ["My markers are new. ___'re awesome.","They","we / they",true],
+  ["“Where is Class 6C?” – “Sorry, ___'m new here.”","I","I",true]
  ]},
  {id:"be", name:"to be (am / is / are)", info:"Formen, Verneinung, Fragen", items:[
   ["I ___ {age} years old.","am|'m","am"],
@@ -109,7 +119,25 @@ const TOPICS = [
   ["I ___ not a teacher.","am|'m","am"],
   ["{n1} and I ___ in the {place}.","are|'re","are"],
   ["The {obj} ___ {col}.","is|'s","is"],
-  ["___ you {n1}'s friend?","Are","Frage"]
+  ["___ you {n1}'s friend?","Are","Frage"],
+  ["Are Luke, Kate and Tracy friends? – Yes, ___.","they are","Kurzantwort",true],
+  ["Is Tracy at Sunnydale School? – No, ___.","she isn't|she's not|she is not","Kurzantwort",true],
+  ["“Luke, are you at Sunnydale School?” – “Yes, ___.”","I am","Kurzantwort",true],
+  ["“Tracy, are you at Sunnydale School?” – “No, ___.”","I'm not|I am not","Kurzantwort",true],
+  ["“Luke and Kate, are you at Sunnydale School?” – “Yes, ___.”","we are","Kurzantwort",true],
+  ["Are Kate and Tracy in Year 7? – No, ___.","they aren't|they're not|they are not","Kurzantwort",true],
+  ["Is the Sunnydale School uniform nice? – No, ___.","it isn't|it's not|it is not","Kurzantwort",true],
+  ["Is Fred a new student? – Yes, ___.","he is","Kurzantwort",true],
+  ["Bilde die Frage: I / am / in the 7A classroom → ___?","Am I in the 7A classroom","Fragen bilden",true],
+  ["Bilde die Frage: you / are / new students / too → ___?","Are you new students too","Fragen bilden",true],
+  ["Bilde die Frage: you / are / in Class 7B → ___?","Are you in Class 7B","Fragen bilden",true],
+  ["Bilde die Frage: Miss Fisher / is / your teacher → ___?","Is Miss Fisher your teacher","Fragen bilden",true],
+  ["Bilde die Frage: Sunnydale / is / a good school → ___?","Is Sunnydale a good school","Fragen bilden",true],
+  ["Bilde die Frage: your names / are / what → ___?","What are your names","Fragen bilden",true],
+  ["Bilde die Frage: the art teacher / is / who → ___?","Who is the art teacher","Fragen bilden",true],
+  ["Bilde die Frage: the art classroom / is / where → ___?","Where is the art classroom","Fragen bilden",true],
+  ["Bilde die Frage: the garden / is / where → ___?","Where is the garden","Fragen bilden",true],
+  ["Bilde die Frage: you / old / are / how → ___?","How old are you","Fragen bilden",true]
  ]},
  {id:"possessive", name:"Possessive determiners & 's", info:"my, your, his, her, its, our, their, Tom's", items:[
   ["This is {n1}. ___ {obj} is {col}.","{His}","his / her"],
@@ -126,19 +154,57 @@ const TOPICS = [
   ["The {pet} of {n2} = ___ {pet}.","{n2}'s","'s-Genitiv"],
   ["The {obj} of {t} = ___ {obj}.","{t}'s","'s-Genitiv"],
   ["{t} has a {pet}. ___ {pet} is {col}.","{Hist}","his / her"],
-  ["You and {n3} have a {obj}. Is it ___ {obj}? (euer)","your","my / your"]
+  ["You and {n3} have a {obj}. Is it ___ {obj}? (euer)","your","my / your"],
+  ["Wem gehört es? the cat / ball → ___ ball","its","its",true],
+  ["Wem gehört es? you and Ella / house → ___ house","your","my / your",true],
+  ["Wem gehört es? Mary / exercise book → ___ exercise book","her","his / her",true],
+  ["Wem gehört es? Mum and Dad / room → ___ room","their","our / their",true],
+  ["Wem gehört es? John / schoolbag → ___ schoolbag","his","his / her",true],
+  ["Wem gehört es? you and I / dog → ___ dog","our","our / their",true],
+  ["Wem gehört es? you / book → ___ book","your","my / your",true],
+  ["Wem gehört es? I / phone → ___ phone","my","my / your",true],
+  ["We have two pets. Prince is ___ dog.","our","our / their",true],
+  ["We have two pets. Annie is ___ cat.","our","our / their",true],
+  ["The parrot is red and yellow. I like ___ colours.","its","its",true],
+  ["Lucy has a red pen in ___ pencil case.","her","his / her",true],
+  ["I am at Varndean School. ___ favourite teacher is Miss Jones.","My","my / your",true],
+  ["You're in my new class! What's ___ name?","your","my / your",true],
+  ["Dan and Kevin are brothers. ___ room is big.","Their","our / their",true]
  ]},
- {id:"plural", name:"a / an & plural nouns", info:"Artikel und Mehrzahl", items:[
+ {id:"article", name:"a / an", info:"unbestimmter Artikel", items:[
   ["I have ___ {A0}.","{A1}","a / an"],
   ["{n1} has ___ {A0}.","{A1}","a / an"],
   ["{n1} is ___ {N0} teacher.","{N1}","a / an"],
   ["Look! There is ___ {A0}.","{A1}","a / an"],
+  ["Look at ___ {A0}, {n1}!","{A1}","a / an"],
+  ["There is ___ {A0} in the {place}.","{A1}","a / an"],
+  ["Is that ___ {A0}? – Yes, it is.","{A1}","a / an"],
+  ["{n1} and I see ___ {A0}.","{A1}","a / an"],
+  ["{t} is ___ {N0} teacher.","{N1}","a / an"],
+  ["Can you see ___ {A0}, {n1}?","{A1}","a / an"],
+  ["The song is ___ English song.","an","a / an",true],
+  ["Sean is ___ boy.","a","a / an",true],
+  ["His pet Edgar is ___ old dog.","an","a / an",true],
+  ["We have ___ German lesson today.","a","a / an",true],
+  ["We have ___ English lesson today.","an","a / an",true],
+  ["Today is ___ boring day.","a","a / an",true],
+  ["We have ___ new English teacher.","a","a / an",true],
+  ["We don't have ___ uniform at my school.","a","a / an (Laut zählt)",true],
+  ["You have ___ hour to do your exercise.","an","a / an (Laut zählt)",true],
+  ["You spell 'six' with ___ 's'.","an","a / an (Laut zählt)",true],
+  ["You spell 'six' with an 's', not ___ 'z'.","a","a / an (Laut zählt)",true]
+ ]},
+ {id:"plural", name:"Plural nouns", info:"Einzahl und Mehrzahl", items:[
   ["There are two ___ in the {place}. ({S0})","{S1}","Plural"],
   ["I see three ___. ({S0})","{S1}","Plural"],
   ["Look at the two ___! ({S0})","{S1}","Plural"],
   ["{n1} has five ___. ({S0})","{S1}","Plural"],
   ["We have four ___ in our {place}. ({S0})","{S1}","Plural"],
-  ["{n1} and {n3} see two ___. ({S0})","{S1}","Plural"]
+  ["{n1} and {n3} see two ___. ({S0})","{S1}","Plural"],
+  ["{n1} has two ___. ({S0})","{S1}","Plural"],
+  ["In the {place} are many ___. ({S0})","{S1}","Plural"],
+  ["I like these ___. ({S0})","{S1}","Plural"],
+  ["{n1} sees six ___. ({S0})","{S1}","Plural"]
  ]},
  {id:"there", name:"there is / there are", info:"Aussage, Verneinung, Frage", items:[
   ["___ a {obj} on the table.","There is|There's","there is"],
@@ -223,7 +289,18 @@ function gen(it){ // ersetzt Platzhalter zufällig
 const KEY = "englishTrainerStats_v1";
 const PER_TOPIC = 5;
 const $ = s => document.querySelector(s);
-function load(){ try{ return JSON.parse(localStorage.getItem(KEY)) || {}; }catch(e){ return {}; } }
+function load(){
+  let st = {}; try{ st = JSON.parse(localStorage.getItem(KEY)) || {}; }catch(e){}
+  // Migration: früheres gemeinsames Thema "a / an & plural nouns" auf zwei Themen aufteilen
+  const pl = st.plural;
+  if(pl && pl.tags && pl.tags["a / an"] && !st.article){
+    const r = pl.tags["a / an"];
+    st.article = {n:r.n, c:r.c, tags:{"a / an":r}};
+    delete pl.tags["a / an"]; pl.n -= r.n; pl.c -= r.c;
+    save(st);
+  }
+  return st;
+}
 function save(st){ try{ localStorage.setItem(KEY, JSON.stringify(st)); }catch(e){} }
 function norm(s){ return s.toLowerCase().replace(/[’`´]/g,"'").replace(/[.!?]+$/,"").replace(/\s+/g," ").trim(); }
 function normCase(s){ return s.replace(/[’`´]/g,"'").replace(/[.!?]+$/,"").replace(/\s+/g," ").trim(); } // behält Groß-/Kleinschreibung
@@ -234,7 +311,7 @@ function errRate(st, tid, tag){
   return r && r.n ? 1 - r.c / r.n : 0.3; // unbekannt = leicht erhöht
 }
 function pick(topic, st){ // gewichtete Auswahl: Schwächen werden häufiger gezogen
-  const pool = topic.items.map(it => ({it, w: 1 + 3*errRate(st, topic.id, it[2]) + Math.random()}));
+  const pool = topic.items.map(it => ({it, w: 1 + 3*errRate(st, topic.id, it[2]) + Math.random() + (it[3] ? 1.5 : 0)}));
   const out = [];
   while(out.length < Math.min(PER_TOPIC, pool.length)){
     const sum = pool.reduce((a,b)=>a+b.w,0);
@@ -278,11 +355,12 @@ function showSelect(){
 function showTask(){
   const t = session.tasks[session.i], n = session.tasks.length;
   const parts = t.s.split("___");
+  const w = Math.min(Math.max(9, Math.max(...t.a.split("|").map(x=>x.length))*0.6), 30);
   $("#view").innerHTML = `
    <div class="progress"><i style="width:${session.i/n*100}%"></i></div>
    <div class="card">
      <p class="hint">Aufgabe ${session.i+1} von ${n} · ${esc(t.topicName)}</p>
-     <p class="sentence">${esc(parts[0])}<input id="ans" autocomplete="off" autocapitalize="off" spellcheck="false">${esc(parts[1]||"")}</p>
+     <p class="sentence">${esc(parts[0])}<input id="ans" style="width:${w}em" autocomplete="off" autocapitalize="off" spellcheck="false">${esc(parts[1]||"")}</p>
      <div id="fb"></div>
      <div class="row"><button id="check">Prüfen</button></div>
    </div>`;
