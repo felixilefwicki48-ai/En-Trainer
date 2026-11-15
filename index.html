@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>English Trainer – Access 1</title>
+<style>
+:root{--bg:#f6f7fb;--card:#fff;--text:#1f2433;--muted:#6b7280;--accent:#4f46e5;--ok:#16a34a;--bad:#dc2626;--line:#e5e7eb}
+@media (prefers-color-scheme:dark){:root{--bg:#12141c;--card:#1c1f2b;--text:#eceef5;--muted:#9aa1b5;--accent:#818cf8;--ok:#4ade80;--bad:#f87171;--line:#2d3142}}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;background:var(--bg);color:var(--text);line-height:1.5}
+main{max-width:720px;margin:0 auto;padding:16px}
+h1{font-size:1.5rem;margin:8px 0 4px}h2{font-size:1.15rem;margin:0 0 10px}
+.sub{color:var(--muted);margin:0 0 16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:14px}
+nav{display:flex;gap:8px;margin-bottom:14px}
+nav button{flex:1}
+button{font:inherit;border:0;border-radius:10px;padding:10px 16px;background:var(--accent);color:#fff;cursor:pointer}
+button.sec{background:transparent;color:var(--text);border:1px solid var(--line)}
+button.on{background:var(--accent);color:#fff}
+button:disabled{opacity:.5;cursor:default}
+.topic{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line);cursor:pointer}
+.topic:last-child{border-bottom:0}
+.topic input{width:20px;height:20px;accent-color:var(--accent)}
+.topic small{color:var(--muted);display:block}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.sentence{font-size:1.25rem;line-height:2.2}
+.sentence input{font:inherit;width:9em;max-width:60vw;border:0;border-bottom:2px solid var(--accent);background:transparent;color:var(--text);text-align:center;padding:2px 4px;outline:none}
+.sentence input:disabled{opacity:1}
+.hint{color:var(--muted);font-size:.9rem}
+.fb{margin-top:12px;padding:10px 12px;border-radius:10px}
+.fb.ok{background:color-mix(in srgb,var(--ok) 15%,transparent);color:var(--ok)}
+.fb.bad{background:color-mix(in srgb,var(--bad) 15%,transparent);color:var(--bad)}
+.bar{height:10px;border-radius:6px;background:var(--line);overflow:hidden}
+.bar i{display:block;height:100%}
+.stat{margin:10px 0}
+.stat div.l{display:flex;justify-content:space-between;font-size:.95rem;margin-bottom:3px}
+.progress{height:6px;background:var(--line);border-radius:4px;margin-bottom:14px;overflow:hidden}
+.progress i{display:block;height:100%;background:var(--accent);transition:width .2s}
+.big{font-size:2rem;font-weight:700}
+.tag{display:inline-block;font-size:.8rem;padding:1px 8px;border-radius:20px;border:1px solid var(--line);color:var(--muted);margin-left:6px}
+</style>
+</head>
+<body>
+<main>
+  <h1>🇬🇧 English Trainer</h1>
+  <p class="sub">Grammatik üben – passend zu Access 1</p>
+  <nav>
+    <button class="sec" id="navPractice">Üben</button>
+    <button class="sec" id="navStats">Statistik</button>
+  </nav>
+  <div id="view"></div>
+</main>
+
+<script>
+/* ============================================================
+   AUFGABENPOOL
+   Neue Inhalte einfach ergänzen:
+   [ "Satz mit ___ als Lücke", "Antwort|Alternative", "Unterthema" ]
+   - Mehrere richtige Antworten mit | trennen
+   - Das "Unterthema" wird für die Schwächen-Statistik genutzt
+   Neue Themen: weiteren Eintrag in TOPICS anlegen.
+   ============================================================ */
+const TOPICS = [
+ {id:"pronouns", name:"Personal pronouns", info:"I, you, he, she, it, we, they", items:[
+  ["Anna is my friend. ___ is eleven.","She","he / she / it"],
+  ["Tom and I are in class 5. ___ like English.","We","we / they"],
+  ["Mum, ___ are very nice! (eine Person)","you","you (Singular)"],
+  ["Kids, ___ are late! (mehrere Personen)","you","you (Plural)"],
+  ["Where is the dog? ___ is in the garden.","It","he / she / it"],
+  ["My brother and my sister are twins. ___ are ten.","They","we / they"],
+  ["Peter, can ___ help me? (eine Person)","you","you (Singular)"],
+  ["Mr and Mrs Smith, are ___ from London? (mehrere Personen)","you","you (Plural)"],
+  ["Is that Jack? Yes, ___ is my cousin.","he","he / she / it"],
+  ["Sam and I play football. ___ are a team.","We","we / they"]
+ ]},
+ {id:"be", name:"to be (am / is / are)", info:"Formen, Verneinung, Fragen", items:[
+  ["I ___ eleven years old.","am|'m","am"],
+  ["She ___ from Germany.","is|'s","is"],
+  ["We ___ in the classroom.","are|'re","are"],
+  ["The books ___ on the desk.","are","are"],
+  ["Anna and Ben ___ not at school today. (Kurzform)","aren't|are not","Verneinung"],
+  ["___ your name Lisa?","Is","Frage"],
+  ["___ they your friends?","Are","Frage"],
+  ["I ___ not a teacher.","am|'m","am"]
+ ]},
+ {id:"possessive", name:"Possessive determiners & 's", info:"my, your, his, her, its, our, their, Tom's", items:[
+  ["This is Tom. ___ bag is blue.","His","his / her"],
+  ["This is Anna. ___ cat is white.","Her","his / her"],
+  ["We have a dog. ___ dog is Rex.","Our","our / their"],
+  ["Max and Lea have a ball. ___ ball is red.","Their","our / their"],
+  ["Hi, I'm Sam. ___ sister is Kim.","My","my / your"],
+  ["Is this ___ pencil, Anna? (dein)","your","my / your"],
+  ["The dog likes ___ ball.","its","its"],
+  ["The bike of Ben = ___ bike.","Ben's","'s-Genitiv"]
+ ]},
+ {id:"plural", name:"a / an & plural nouns", info:"Artikel und Mehrzahl", items:[
+  ["I have ___ apple.","an","a / an"],
+  ["She has ___ dog.","a","a / an"],
+  ["She is ___ English teacher.","an","a / an"],
+  ["There are two ___ in the room. (box)","boxes","Plural"],
+  ["I see three ___. (child)","children","Plural"],
+  ["Two ___ are in the garden. (man)","men","Plural"],
+  ["He has five ___. (watch)","watches","Plural"],
+  ["Look at the two ___! (baby)","babies","Plural"]
+ ]},
+ {id:"there", name:"there is / there are", info:"Aussage, Verneinung, Frage", items:[
+  ["___ a book on the table.","There is|There's","there is"],
+  ["___ two cats in the garden.","There are","there are"],
+  ["___ a pen in my bag.","There is|There's","there is"],
+  ["___ five students in the room.","There are","there are"],
+  ["Is there a ball? – No, ___. (Kurzantwort)","there isn't|there is not","Verneinung"],
+  ["___ any books on the shelf?","Are there","Frage"],
+  ["___ any chairs in the room. (negativ, Kurzform)","There aren't|There are not","Verneinung"],
+  ["___ a computer in the classroom?","Is there","Frage"]
+ ]},
+ {id:"havegot", name:"have got / has got", info:"Besitz ausdrücken", items:[
+  ["I ___ a brother.","have got|'ve got","have got"],
+  ["She ___ two sisters.","has got|'s got","has got"],
+  ["They ___ a big house.","have got|'ve got","have got"],
+  ["Tom ___ a new bike.","has got|'s got","has got"],
+  ["___ you got a pet?","Have","Frage"],
+  ["___ Anna got a phone?","Has","Frage"],
+  ["We ___ got a car. (negativ, Kurzform)","haven't|have not","Verneinung"],
+  ["He ___ got a dog. (negativ, Kurzform)","hasn't|has not","Verneinung"]
+ ]},
+ {id:"present", name:"Simple present", info:"Aussagesätze & Verneinung (-s-Regel)", items:[
+  ["Tom ___ football on Mondays. (play)","plays","he / she / it (-s)"],
+  ["I ___ pizza. (like)","like","I / you / we / they"],
+  ["She ___ TV every day. (watch)","watches","he / she / it (-s)"],
+  ["We ___ to school by bus. (go)","go","I / you / we / they"],
+  ["My sister ___ English. (study)","studies","he / she / it (-s)"],
+  ["He ___ fish. (not like)","doesn't like|does not like","Verneinung"],
+  ["They ___ tennis. (not play)","don't play|do not play","Verneinung"],
+  ["My dad ___ a car. (have)","has","he / she / it (-s)"]
+ ]},
+ {id:"questions", name:"Questions & short answers", info:"do / does, Fragewörter, Kurzantworten", items:[
+  ["___ you like music? – Yes, I do.","Do","do / does"],
+  ["___ Tom play the guitar?","Does","do / does"],
+  ["___ is your name?","What","Fragewörter"],
+  ["___ do you live? – In Berlin.","Where","Fragewörter"],
+  ["___ old is your brother? – He's twelve.","How","Fragewörter"],
+  ["Does she like pizza? – No, she ___.","doesn't|does not","Kurzantwort"],
+  ["Do they live here? – Yes, they ___.","do","Kurzantwort"],
+  ["___ is your birthday? – In May.","When","Fragewörter"]
+ ]},
+ {id:"imperative", name:"Imperative & can", info:"Befehle, Let's, können", items:[
+  ["___ the door, please. (close)","Close","Imperativ"],
+  ["___ talk in class! (verboten)","Don't","Imperativ"],
+  ["I ___ swim. (ich kann)","can","can"],
+  ["She ___ ride a bike. (kann nicht, Kurzform)","can't|cannot","can"],
+  ["___ you help me? (Kannst du …)","Can","can"],
+  ["Let's ___ football. (play)","play","Imperativ"],
+  ["___ run in the hall! (verboten)","Don't","Imperativ"],
+  ["Tom can ___ the piano. (play)","play","can"]
+ ]}
+];
+
+/* ================= Hilfsfunktionen & Speicher ================= */
+const KEY = "englishTrainerStats_v1";
+const PER_TOPIC = 5;
+const $ = s => document.querySelector(s);
+function load(){ try{ return JSON.parse(localStorage.getItem(KEY)) || {}; }catch(e){ return {}; } }
+function save(st){ try{ localStorage.setItem(KEY, JSON.stringify(st)); }catch(e){} }
+function norm(s){ return s.toLowerCase().replace(/[’`´]/g,"'").replace(/[.!?]+$/,"").replace(/\s+/g," ").trim(); }
+function normCase(s){ return s.replace(/[’`´]/g,"'").replace(/[.!?]+$/,"").replace(/\s+/g," ").trim(); } // behält Groß-/Kleinschreibung
+const MAX_HINTS = 3; // nach 3 Hinweisen wird die Lösung gezeigt
+function esc(s){ return s.replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c])); }
+function errRate(st, tid, tag){
+  const r = st[tid] && st[tid].tags && st[tid].tags[tag];
+  return r && r.n ? 1 - r.c / r.n : 0.3; // unbekannt = leicht erhöht
+}
+function pick(topic, st){ // gewichtete Auswahl: Schwächen werden häufiger gezogen
+  const pool = topic.items.map(it => ({it, w: 1 + 3*errRate(st, topic.id, it[2]) + Math.random()}));
+  const out = [];
+  while(out.length < Math.min(PER_TOPIC, pool.length)){
+    const sum = pool.reduce((a,b)=>a+b.w,0);
+    let r = Math.random()*sum, i = 0;
+    for(; i < pool.length-1; i++){ r -= pool[i].w; if(r <= 0) break; }
+    out.push({topic: topic.id, topicName: topic.name, s: pool[i].it[0], a: pool[i].it[1], tag: pool[i].it[2]});
+    pool.splice(i,1);
+  }
+  return out;
+}
+function shuffle(a){ for(let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; }
+
+/* ================= Ansichten ================= */
+let selected = new Set(), session = null;
+
+function showSelect(){
+  setNav("practice");
+  $("#view").innerHTML = `
+   <div class="card">
+     <h2>Welche Themen möchtest du üben?</h2>
+     <div id="list">${TOPICS.map(t=>`
+       <label class="topic"><input type="checkbox" value="${t.id}" ${selected.has(t.id)?"checked":""}>
+       <span><b>${t.name}</b><small>${t.info}</small></span></label>`).join("")}</div>
+     <div class="row">
+       <button class="sec" id="all">Alle auswählen</button>
+       <button id="start">Los geht's (je Thema ${PER_TOPIC} Sätze)</button>
+     </div>
+   </div>`;
+  document.querySelectorAll("#list input").forEach(cb=>cb.onchange=()=>{ cb.checked?selected.add(cb.value):selected.delete(cb.value); });
+  $("#all").onclick=()=>{ TOPICS.forEach(t=>selected.add(t.id)); showSelect(); };
+  $("#start").onclick=()=>{
+    if(!selected.size){ alert("Bitte mindestens ein Thema auswählen."); return; }
+    const st = load(), tasks = [];
+    TOPICS.filter(t=>selected.has(t.id)).forEach(t=>tasks.push(...pick(t, st)));
+    session = {tasks: shuffle(tasks), i:0, correct:0, wrong:[], checked:false};
+    showTask();
+  };
+}
+
+function showTask(){
+  const t = session.tasks[session.i], n = session.tasks.length;
+  const parts = t.s.split("___");
+  $("#view").innerHTML = `
+   <div class="progress"><i style="width:${session.i/n*100}%"></i></div>
+   <div class="card">
+     <p class="hint">Aufgabe ${session.i+1} von ${n} · ${esc(t.topicName)}</p>
+     <p class="sentence">${esc(parts[0])}<input id="ans" autocomplete="off" autocapitalize="off" spellcheck="false">${esc(parts[1]||"")}</p>
+     <div id="fb"></div>
+     <div class="row"><button id="check">Prüfen</button></div>
+   </div>`;
+  const inp = $("#ans"); inp.focus();
+  const go = ()=> session.checked ? next() : check();
+  $("#check").onclick = go;
+  inp.onkeydown = e => { if(e.key==="Enter") go(); };
+  session.checked = false; session.hints = 0;
+}
+
+function check(){
+  const t = session.tasks[session.i], inp = $("#ans");
+  const val = normCase(inp.value);
+  if(!val){ inp.focus(); return; }
+  const alts = t.a.split("|");
+  const ok = alts.some(a => normCase(a) === val);
+  const caseOnly = !ok && alts.some(a => normCase(a).toLowerCase() === val.toLowerCase());
+  if(caseOnly && (session.hints||0) < MAX_HINTS){
+    // Nur Groß-/Kleinschreibung falsch: Hinweis geben, Lösung NICHT verraten
+    session.hints = (session.hints||0) + 1;
+    $("#fb").innerHTML = `<div class="fb bad">🔍 Read your answer again.</div>`;
+    inp.focus(); inp.select();
+    return;
+  }
+  // Stats speichern
+  const st = load();
+  const ts = st[t.topic] = st[t.topic] || {n:0,c:0,tags:{}};
+  const tg = ts.tags[t.tag] = ts.tags[t.tag] || {n:0,c:0};
+  ts.n++; tg.n++; ts.ch = (ts.ch||0) + (session.hints||0); if(ok){ ts.c++; tg.c++; }
+  save(st);
+  if(ok) session.correct++; else session.wrong.push({t, val:inp.value});
+  inp.disabled = true; session.checked = true;
+  const full = t.s.replace("___", alts[0]);
+  $("#fb").innerHTML = ok
+    ? `<div class="fb ok">✅ Richtig!${alts.length>1?` <span class="hint">(auch möglich: ${alts.filter(a=>normCase(a)!==val).map(esc).join(", ")})</span>`:""}</div>`
+    : `<div class="fb bad">❌ Leider falsch. Richtig: <b>${esc(alts.join(" / "))}</b><br><span class="hint">${esc(full)}</span> <span class="tag">${esc(t.tag)}</span></div>`;
+  $("#check").textContent = session.i+1 < session.tasks.length ? "Weiter" : "Ergebnis";
+}
+
+function next(){
+  session.i++;
+  if(session.i >= session.tasks.length) showResult(); else showTask();
+}
+
+function showResult(){
+  const n = session.tasks.length, c = session.correct;
+  const emoji = c===n ? "🏆" : c>=n*0.7 ? "🎉" : "💪";
+  $("#view").innerHTML = `
+   <div class="card">
+     <p class="big">${emoji} ${c} / ${n} richtig</p>
+     ${session.wrong.length ? `<h2>Das üben wir nochmal:</h2>` + session.wrong.map(w=>`
+       <p>${esc(w.t.s.replace("___","<"+w.t.a.split("|")[0]+">"))}<br>
+       <span class="hint">Deine Antwort: ${esc(w.val)} · <span class="tag" style="margin:0">${esc(w.t.tag)}</span></span></p>`).join("")
+       : `<p>Alles richtig – super!</p>`}
+     <div class="row"><button id="again">Nochmal üben</button><button class="sec" id="toStats">Statistik ansehen</button></div>
+   </div>`;
+  $("#again").onclick = showSelect;
+  $("#toStats").onclick = showStats;
+}
+
+function showStats(){
+  setNav("stats");
+  const st = load();
+  const color = p => p>=0.8 ? "var(--ok)" : p>=0.5 ? "#f59e0b" : "var(--bad)";
+  const topicRows = TOPICS.filter(t=>st[t.id]&&st[t.id].n).map(t=>{
+    const s = st[t.id], p = s.c/s.n;
+    return `<div class="stat"><div class="l"><span>${t.name}</span><span>${Math.round(p*100)} % (${s.c}/${s.n})</span></div>
+      <div class="bar"><i style="width:${p*100}%;background:${color(p)}"></i></div></div>`;
+  }).join("");
+  const weak = [];
+  TOPICS.forEach(t=>{ const s=st[t.id]; if(!s) return;
+    Object.entries(s.tags).forEach(([tag,r])=>{ if(r.n>=2 && r.c<r.n) weak.push({topic:t.name, tag, p:r.c/r.n, c:r.c, n:r.n}); }); });
+  const caseHints = TOPICS.reduce((a,t)=>a+((st[t.id]&&st[t.id].ch)||0),0);
+  weak.sort((a,b)=>a.p-b.p || b.n-a.n);
+  $("#view").innerHTML = !topicRows ? `<div class="card"><p>Noch keine Daten. Löse zuerst ein paar Aufgaben unter „Üben“.</p></div>` : `
+   <div class="card"><h2>Ergebnis pro Thema</h2>${topicRows}</div>
+   ${caseHints?`<div class="card"><h2>Groß-/Kleinschreibung</h2><p>Bisher <b>${caseHints}</b> Hinweis${caseHints===1?"":"e"} nötig („Read your answer again.“).</p></div>`:""}
+   <div class="card"><h2>Hier gibt es noch Schwierigkeiten</h2>
+     ${weak.length ? weak.slice(0,8).map(w=>`<div class="stat"><div class="l"><span><b>${esc(w.topic)}</b> – ${esc(w.tag)}</span><span>${Math.round(w.p*100)} % (${w.c}/${w.n})</span></div>
+       <div class="bar"><i style="width:${w.p*100}%;background:${color(w.p)}"></i></div></div>`).join("")
+       + `<p class="hint">Diese Bereiche kommen beim Üben automatisch häufiger dran.</p>`
+       : `<p>Keine Auffälligkeiten – weiter so! (Es werden Bereiche mit mindestens 2 Versuchen und Fehlern angezeigt.)</p>`}
+   </div>
+   <div class="row"><button class="sec" id="reset">Statistik zurücksetzen</button></div>`;
+  const r = $("#reset"); if(r) r.onclick=()=>{ if(confirm("Wirklich alle Statistikdaten löschen?")){ localStorage.removeItem(KEY); showStats(); } };
+}
+
+function setNav(w){
+  $("#navPractice").classList.toggle("on", w==="practice");
+  $("#navStats").classList.toggle("on", w==="stats");
+}
+$("#navPractice").onclick = showSelect;
+$("#navStats").onclick = showStats;
+showSelect();
+</script>
+</body>
+</html>
