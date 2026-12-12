@@ -64,8 +64,8 @@ button:disabled{opacity:.5;cursor:default}
    {N0}/{N1} Nationalität/Artikel, {V0}/{V1} Verb Grundform/-s-Form
    Weitere Wörter: in POOL bzw. PAIRS unten ergänzen.
    ============================================================ */
-const NAMES = {m:["Tom","Ben","Max","Jack","Sam","Paul","Leo","Tim","Luke","Finn","Felix","Bjarne","Loki"],
-               f:["Anna","Lisa","Kim","Emma","Sophie","Lea","Mia","Zoe","Ella","Nina","Freda","Anja","Annie","Alva","Skadi"]};
+const NAMES = {m:["Tom","Ben","Max","Jack","Sam","Paul","Leo","Tim","Luke","Finn","Felix","Bjarne","Loki","Linus","Jasper","Joris","Valentin","Mika","Lenn","Yahya","Alfred"],
+               f:["Anna","Lisa","Kim","Emma","Sophie","Lea","Mia","Zoe","Ella","Nina","Freda","Anja","Annie","Alva","Skadi","Annelie","Johanna","Paula","Tabea","Freyja","Helen"]};
 // Lehrkräfte: [Name, Geschlecht] – Platzhalter {t}, {Ht}/{ht}/{Hist}
 const TEACHERS = [["Mrs Tahn","f"],["Mrs. Kuhn","f"],["Mr. Schäfer","m"],["Mr. Wickner","m"]];
 const POOL = {obj:["bag","book","pencil","ruler","ball","bike","cap","phone","pen","desk"],
@@ -79,7 +79,8 @@ const PAIRS = {
   S:[["box","boxes"],["watch","watches"],["child","children"],["man","men"],["baby","babies"],["bus","buses"],["woman","women"],["city","cities"],["foot","feet"],["tooth","teeth"],["sandwich","sandwiches"],["dish","dishes"],["mouse","mice"],["party","parties"]],
   A:[["apple","an"],["egg","an"],["orange","an"],["umbrella","an"],["elephant","an"],["ice cream","an"],["dog","a"],["book","a"],["house","a"],["banana","a"],["bike","a"],["pizza","a"],["cat","a"]],
   N:[["English","an"],["German","a"],["Italian","an"],["Spanish","a"],["American","an"],["French","a"]],
-  V:[["learn","learns"],["study","studies"],["speak","speaks"],["read","reads"],["teach","teaches"]]};
+  V:[["learn","learns"],["study","studies"],["speak","speaks"],["read","reads"],["teach","teaches"]],
+  D:[["groß","big"],["klein","small"],["alt","old"],["neu","new"],["nett","nice"]]};
 const TOPICS = [
  {id:"pronouns", name:"Personal pronouns", info:"I, you, he, she, it, we, they", items:[
   ["{n1} is my friend. ___ is {age}.","{He}","he / she / it"],
@@ -206,6 +207,30 @@ const TOPICS = [
   ["I like these ___. ({S0})","{S1}","Plural"],
   ["{n1} sees six ___. ({S0})","{S1}","Plural"]
  ]},
+ {id:"adjectives", name:"Adjectives", info:"Wortstellung und Stellung des Adjektivs", items:[
+  ["Satz bilden: I … | street | nice | in | live | a → ___.","I live in a nice street","Wortstellung mit Adjektiv",true],
+  ["Satz bilden: We … | big | a | flat | have → ___.","We have a big flat","Wortstellung mit Adjektiv",true],
+  ["Satz bilden: Our … | tidy | room | is | living | very → ___.","Our living room is very tidy","Wortstellung mit Adjektiv",true],
+  ["Satz bilden: The … | new | is | sofa → ___.","The sofa is new","Wortstellung mit Adjektiv",true],
+  ["Satz bilden: There … | a | is | garden | small → ___.","There is a small garden|There's a small garden","Wortstellung mit Adjektiv",true],
+  ["Satz bilden: It … | green | very | is → ___.","It is very green","Wortstellung mit Adjektiv",true],
+  ["Satz bilden: The … | tree | an | garden | old | has → ___.","The garden has an old tree","Wortstellung mit Adjektiv",true],
+  ["Satz bilden: There … | flowers | blue | too | are → ___.","There are blue flowers too","Wortstellung mit Adjektiv",true],
+  ["Satz bilden: {n1} … | a | new | has | {obj} → ___.","{n1} has a new {obj}","Wortstellung mit Adjektiv"],
+  ["Satz bilden: The … | small | {pet} | is → ___.","The {pet} is small","Wortstellung mit Adjektiv"],
+  ["Satz bilden: We … | {place} | big | a | have → ___.","We have a big {place}","Wortstellung mit Adjektiv"],
+  ["Satz bilden: My … | is | very | {obj} | old → ___.","My {obj} is very old","Wortstellung mit Adjektiv"],
+  ["Satz bilden: There … | {obj} | a | is | nice → ___.","There is a nice {obj}|There's a nice {obj}","Wortstellung mit Adjektiv"],
+  ["Satz bilden: {n1} … | {pet} | has | an | old → ___.","{n1} has an old {pet}","Wortstellung mit Adjektiv"],
+  ["My {obj} is ___. ({D0})","{D1}","Adjektiv nach is / are"],
+  ["The {pet} is ___. ({D0})","{D1}","Adjektiv nach is / are"],
+  ["Our {place} is ___. ({D0})","{D1}","Adjektiv nach is / are"],
+  ["The {pet}s are ___. ({D0})","{D1}","Adjektiv nach is / are"],
+  ["Look at the ___ {obj}! ({D0})","{D1}","Adjektiv vor Nomen"],
+  ["{n1} has two ___ {obj}s. ({D0})","{D1}","Adjektiv vor Nomen"],
+  ["There are two ___ {pet}s in the {place}. ({D0})","{D1}","Adjektiv vor Nomen"],
+  ["I like the ___ {obj}. ({D0})","{D1}","Adjektiv vor Nomen"]
+ ]},
  {id:"there", name:"there is / there are", info:"Aussage, Verneinung, Frage", items:[
   ["___ a {obj} on the table.","There is|There's","there is"],
   ["___ two {pet}s in the garden.","There are","there are"],
@@ -274,7 +299,7 @@ const TOPICS = [
 function pickOf(a){ return a[Math.floor(Math.random()*a.length)]; }
 function gen(it){ // ersetzt Platzhalter zufällig
   const g = Math.random()<.5 ? "m":"f", o = g==="m" ? "f":"m", m = g==="m";
-  const n1 = pickOf(NAMES[g]), n2 = pickOf(NAMES[o]); let n3; do{ n3 = pickOf(NAMES[g]); }while(n3===n1);
+  const n1 = pickOf(NAMES[g]); let n2, n3; do{ n2 = pickOf(NAMES[o]); }while(n2===n1); do{ n3 = pickOf(NAMES[g]); }while(n3===n1||n3===n2);
   const M = {n1,n2,n3, He:m?"He":"She", he:m?"he":"she", His:m?"His":"Her", his:m?"his":"her",
              He2:m?"She":"He", he2:m?"she":"he", His2:m?"Her":"His", his2:m?"her":"his"};
   for(const k in POOL) M[k] = pickOf(POOL[k]);
